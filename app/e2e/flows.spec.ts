@@ -415,3 +415,23 @@ test('a long chord name on the tape splits in two lines and is not cut', async (
   const cut = await long.evaluate((el) => [...el.children].some((line) => line.scrollWidth > el.clientWidth + 1));
   expect(cut).toBe(false);
 });
+
+test('on a phone turned sideways the home fits and the station fills the screen', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await openLight(page);
+  // The five strips side by side, each with its whole badge inside it, and nothing to scroll.
+  const strips = await page.locator('.ligero-tira').evaluateAll((all) =>
+    all.map((strip) => {
+      const box = strip.getBoundingClientRect();
+      const badge = strip.querySelector('.ligero-estado')!.getBoundingClientRect();
+      return { top: Math.round(box.top), fits: badge.right <= box.right && badge.bottom <= box.bottom };
+    }),
+  );
+  expect(new Set(strips.map((strip) => strip.top)).size).toBe(1);
+  expect(strips.every((strip) => strip.fits)).toBe(true);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollHeight <= innerHeight)).toBe(true);
+  await openChords(page);
+  const stage = await page.locator('.f-escenario').boundingBox();
+  expect(stage!.width).toBeGreaterThan(730);
+  expect(stage!.height).toBeGreaterThan(250);
+});

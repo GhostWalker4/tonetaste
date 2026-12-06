@@ -11,6 +11,7 @@
 
 /* Type of the approved sketch: Fraunces for names, IBM Plex Mono for everything, Caveat for handwriting. */
 :root {
+  color-scheme: only dark;
   --serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --mano: 'Caveat', 'Segoe Print', cursive;

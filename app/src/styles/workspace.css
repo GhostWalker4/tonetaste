@@ -269,7 +269,9 @@ button.hoja-ficha:hover { border-color: #e0952f; }
 @keyframes trazo { from { stroke-dashoffset: 120; } }
 .ws-guia .cerrar-guia { position: absolute; right: 22px; bottom: 18px; font: 700 20px var(--mano); color: #1a0c05; background: #ffcf73; border: 0; border-radius: 999px; padding: 6px 18px; }
 
-@media (max-width: 1000px) {
+/* A narrow screen held upright: the screens grow downwards. A phone turned sideways keeps the desktop
+   layout instead (see «phone on its side» below). */
+@media (max-width: 1000px) and (orientation: portrait) {
   .marco { height: auto; min-height: 100dvh; }
   .marco-cuerpo, .ws-col, .ws-hoja, .hoja-izq, .hoja-der { overflow: visible; }
   .ws-cuerpo { grid-template-columns: 1fr; }
@@ -439,7 +441,7 @@ button.hoja-ficha:hover { border-color: #e0952f; }
 .ligero-tira.pronto .ligero-estado { background: rgba(40, 28, 18, .92); color: #e0d2bd; border: 1px solid #7a5d42; }
 .ligero-pie { flex: none; display: flex; flex-direction: column; align-items: center; padding: 4px 20px clamp(8px, 1.4vh, 14px); }
 .ligero-pista { margin: 0; font-size: 14px; color: #cdb898; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (orientation: portrait) {
   .ligero { overflow: hidden auto; }
   .ligero-tiras { flex-wrap: wrap; align-content: flex-start; }
   .ligero-tira { flex: 1 1 260px; height: 420px; }
@@ -559,3 +561,26 @@ html.reducir *, html.reducir *::before, html.reducir *::after { animation-durati
 /* The MIDI keyboard's state in the top bar, beside the basement button. */
 .f-midi-barra { display: inline-flex; align-items: center; margin: 0; font: 500 12.5px var(--mono); color: #f0dcbc; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 .f-midi-barra.aviso { color: #ffc2a0; }
+
+/* A phone on its side (sketch of 2026-12-06): the same layout as on a computer, with a slimmer header and
+   the home's strips side by side with smaller letters, so everything fits in about 360 px of height. The
+   stations are a stage scaled to the window, so they fit by themselves; pinch to zoom in. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .marco-cabecera { gap: 8px; padding: 4px 12px; }
+  .marco:has(.foto) .marco-cabecera { padding: 4px 12px 0; }
+  .marco-marca { font-size: 15px; }
+  .marco-cabecera .ws-btn.mini { min-height: 0; padding: 4px 9px; font-size: 11px; }
+  .marco-cabecera .ws-campo.pequeno select { min-height: 0; padding: 3px 8px; font-size: 11.5px; }
+  .creditos-btn { width: 28px; height: 28px; }
+  .creditos-btn svg { width: 16px; height: 16px; }
+  .creditos-pop { top: 40px; max-height: calc(100dvh - 50px); overflow-y: auto; }
+  .ligero-tiras { gap: 8px; padding: 8px 12px 4px; }
+  .ligero-tira { border-radius: 9px; }
+  .ligero-texto { padding: 0 10px 10px; }
+  .ligero-num { font-size: 10px; }
+  .ligero-objeto { margin-top: 2px; font-size: 9px; letter-spacing: .1em; }
+  .ligero-titulo { min-height: 2.2em; margin-top: 4px; font-size: 15px; }
+  .ligero-estado { max-width: 100%; margin-top: 6px; padding: 3px 7px; font-size: 9.5px; white-space: normal; line-height: 1.25; }
+  .ligero-pie { padding: 2px 12px 6px; }
+  .ligero-pista { font-size: 11px; }
+}

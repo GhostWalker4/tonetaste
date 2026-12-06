@@ -1,0 +1,876 @@
+/*
+ * "Elige tus acordes" drawn with photographs, as approved in mock-up E (docs/diseno/notas-boceto-b.md).
+ * Surfaces are raster pieces cut from the author's images (scripts/diseno/piezas.py → /piezas/*.webp):
+ * frames are 9-slice `border-image`s, buttons swap their picture per state, and the app only writes
+ * text on top. Sizes are design pixels of the 1920-wide stage (components/Stage.tsx), which is scaled
+ * to fit the window. Three materials alternate: the screwed wedge, wood frames and screwed metal.
+ */
+
+/* ------------------------------------------------------------------ stage */
+.foto { height: 100%; }
+.f-caja { position: relative; width: 100%; height: 100%; overflow: hidden; background: none; }
+.f-escenario {
+  position: absolute;
+  transform-origin: 0 0;
+  box-sizing: border-box;
+  left: 0;
+  top: 0;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 400fr) minmax(0, 572fr) minmax(0, 490fr) minmax(0, 400fr);
+  grid-template-rows: 78px minmax(0, 1fr) 282px;
+  gap: 8px;
+  background: none;
+  color: #ecdcc4;
+  font-family: var(--mono);
+}
+.foto button { cursor: pointer; font-family: var(--mono); }
+.ws.foto :focus-visible, .ws.foto .ws-buscar:focus-visible { outline: none; }
+.ws.foto button:focus-visible, .ws.foto [tabindex]:focus-visible, .f-desplegable:focus-within, .f-tempo-visor:focus-within, .f-buscar-fila:focus-within .ws-buscar {
+  animation: f-brillo 1.4s ease-in-out infinite alternate;
+}
+@keyframes f-brillo {
+  from { filter: drop-shadow(0 0 2px rgba(255, 186, 90, .55)); }
+  to { filter: drop-shadow(0 0 7px rgba(255, 176, 70, .95)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws.foto button:focus-visible, .ws.foto [tabindex]:focus-visible, .f-desplegable:focus-within, .f-tempo-visor:focus-within, .f-buscar-fila:focus-within .ws-buscar {
+    animation: none;
+    filter: drop-shadow(0 0 5px rgba(255, 176, 70, .9));
+  }
+}
+.foto button:disabled { cursor: default; }
+
+/* ------------------------------------------------------------------ 9-slice frames */
+.f-marco {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-image-repeat: stretch;
+  /* dark chocolate leather, the colour of the author's image (#311B0E, 2026-11-19) */
+  background: #311b0e url('/piezas/placa.webp') 0 0 / 320px;
+  background-origin: border-box;
+}
+.f-nogal { border-image-source: url('/piezas/marco-nogal.webp'); border-image-slice: 59; border-image-width: 32px; padding: 40px; }
+.f-nogal-alto { border-image-source: url('/piezas/marco-nogal-alto.webp'); border-image-slice: 56; border-image-width: 34px; padding: 44px 40px; }
+.f-roble { border-image-source: url('/piezas/marco-roble.webp'); border-image-slice: 49; border-image-width: 28px; padding: 34px 36px 30px; }
+.f-metal { border-image-source: url('/piezas/marco-metal.webp'); border-image-slice: 38; border-image-width: 24px; padding: 32px; }
+.f-laton { border-image-source: url('/piezas/marco-laton.webp'); border-image-slice: 26; border-image-width: 15px; padding: 16px 20px; }
+
+/* Buttons: the same picture in each state (normal, hover, pressed), stretched by its middle. */
+.f-boton1, .f-boton2, .f-boton3 {
+  border: 1px solid transparent;
+  background: none;
+  border-image-repeat: stretch;
+  color: #fff1dd;
+  white-space: nowrap;
+}
+.f-boton1 { border-image: url('/piezas/boton1-normal.webp') 30 34 fill / 16px 18px; height: 46px; padding: 0 18px; font: 600 15px var(--mono); text-shadow: 0 1px 0 rgba(60, 20, 0, .5); /* seam cover */ background-image: url('/piezas/boton1-normal.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton1:hover:not(:disabled) { border-image-source: url('/piezas/boton1-hover.webp'); /* seam cover */ background-image: url('/piezas/boton1-hover.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton1:active:not(:disabled) { border-image-source: url('/piezas/boton1-pressed.webp'); /* seam cover */ background-image: url('/piezas/boton1-pressed.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton2 { border-image: url('/piezas/boton2-normal.webp') 30 34 fill / 16px 18px; height: 46px; padding: 0 18px; font: 600 15px var(--mono); color: #f3e2c4; /* seam cover */ background-image: url('/piezas/boton2-normal.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton2:hover:not(:disabled) { border-image-source: url('/piezas/boton2-hover.webp'); /* seam cover */ background-image: url('/piezas/boton2-hover.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton2:active:not(:disabled) { border-image-source: url('/piezas/boton2-pressed.webp'); /* seam cover */ background-image: url('/piezas/boton2-pressed.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton3 { border-image: url('/piezas/boton3-normal.webp') 22 26 fill / 11px 13px; height: 34px; padding: 0 12px; font: 600 13px var(--mono); color: #f0dfc2; /* seam cover */ background-image: url('/piezas/boton3-normal.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton3:hover:not(:disabled) { border-image-source: url('/piezas/boton3-hover.webp'); /* seam cover */ background-image: url('/piezas/boton3-hover.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton3:active:not(:disabled), .f-boton3[aria-pressed='true'] { border-image-source: url('/piezas/boton3-pressed.webp'); color: #ffc46b; /* seam cover */ background-image: url('/piezas/boton3-pressed.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-boton1:disabled, .f-boton2:disabled, .f-boton3:disabled, .f-cuadrado:disabled, .f-usar:disabled { filter: grayscale(.5) brightness(.6); }
+
+/* ------------------------------------------------------------------ 1 · the wedge on top */
+.f-cuna {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 40px 0 44px;
+  border: 1px solid transparent;
+  border-image: url('/piezas/cuna.webp') 0 90 fill / 0 64px stretch;
+  min-width: 0; /* seam cover */ background-image: url('/piezas/cuna.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-cuna .ws-campo { display: flex; align-items: center; gap: 0; }
+.f-etiqueta {
+  display: grid;
+  place-items: center;
+  width: 118px;
+  height: 46px;
+  background: url('/piezas/etiqueta.webp') 0 0 / 100% 100%;
+  font: 600 13px var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #2a1a10;
+}
+.f-desplegable {
+  display: block;
+  width: 124px;
+  height: 50px;
+  background: url('/piezas/desplegable.webp') 0 0 / 100% 100%;
+}
+.f-desplegable.f-laton { width: 128px; height: 50px; padding: 0; border: 0; background-image: url('/piezas/desplegable2.webp'); }
+.f-desplegable select {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 40px 0 16px;
+  border: 0;
+  background: transparent;
+  font: 600 19px var(--serif);
+  color: #f6e3c2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  cursor: pointer;
+}
+.f-desplegable.f-laton select { color: #2a1a10; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); font-size: 17px; }
+.f-desplegable option { color: #1a0f08; background: #f3e6cf; }
+
+.f-tempo-visor {
+  position: relative;
+  flex-direction: column;
+  width: 74px;
+  height: 64px;
+  background: url('/piezas/visor.webp') 0 0 / 100% 100%;
+}
+.f-visor-etq { position: absolute; top: 5px; left: 6px; right: 6px; height: 12px; display: grid; place-items: center; font: 600 8.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #2a1a10; }
+.f-tempo-visor input {
+  position: absolute;
+  top: 21px;
+  left: 8px;
+  width: 58px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: 700 21px var(--mono);
+  letter-spacing: .2em;
+  text-indent: .2em;
+  color: #ffb347;
+  text-shadow: 0 0 6px rgba(255, 150, 40, .9);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.f-tempo-visor input::-webkit-inner-spin-button, .f-tempo-visor input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.f-interruptor { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: #f0dcbc; }
+.f-interruptor-pieza { display: block; width: 74px; height: 31px; background: url('/piezas/interruptor-off.webp') 0 0 / 100% 100%; }
+.f-interruptor[aria-pressed='true'] .f-interruptor-pieza { background-image: url('/piezas/interruptor-on.webp'); }
+/* Both positions are fetched with the page (an invisible copy of the other one): the switch went blank
+   on its first press while its picture was still on the way. Same for the instrument lever. */
+.f-interruptor-pieza::after, .f-palanca::after { content: ''; display: block; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.f-interruptor-pieza::after { background-image: url('/piezas/interruptor-on.webp'), url('/piezas/interruptor-off.webp'); }
+.f-interruptor-etq { font: 600 11.5px var(--mono); letter-spacing: .06em; color: #f3e2c4; text-shadow: 0 1px 2px #000; }
+/* the ws-interruptor pill of the old skin does not apply here */
+.foto .ws-interruptor.f-interruptor { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.foto .ws-interruptor.f-interruptor::before { display: none; }
+
+.f-cuna-centro { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.foto .ws-midi { margin: 0; font-size: 12.5px; color: #f0dcbc; text-shadow: 0 1px 2px #000; }
+.foto .ws-midi.aviso { color: #ffc2a0; }
+.foto .ws-sugerir-tono { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; font-size: 12.5px; color: #f6e6c8; text-shadow: 0 1px 2px #000; background: none; border: 0; box-shadow: none; }
+
+.foto .ws-guia-btn { margin-left: 0; }
+.f-icono-btn { display: grid; place-items: center; width: 64px; height: 60px; padding: 0; border: 0; background: none; transition: filter .15s, transform .1s; }
+.f-icono-btn:hover { filter: brightness(1.18) drop-shadow(0 0 6px rgba(255, 190, 100, .45)); }
+.f-icono-btn:active { transform: translateY(1px); }
+.f-icono { display: block; width: 60px; height: 44px; background: center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .75)); }
+.f-icono.guia { background-image: url('/piezas/icono-guia.webp'); }
+.f-icono.canciones { background-image: url('/piezas/icono-canciones.webp'); }
+
+/* ------------------------------------------------------------------ 2 · left: what you are playing */
+.ws-actual.f-marco { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 6px; }
+.ws-actual.f-marco > * { flex-shrink: 0; }
+.f-actual-cab, .foto .ws-sugerencias-cab { height: 36px; flex: none; }
+.f-actual-cab { display: flex; align-items: center; justify-content: space-between; }
+.foto .ws-etq { margin: 0; font: 600 13px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #e1cba6; }
+.f-estrella {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: url('/piezas/estrella-off.webp') 0 0 / 100% 100%;
+}
+.f-estrella:hover:not(:disabled), .f-estrella:focus-visible, .f-estrella.on { background-image: url('/piezas/estrella-on.webp'); }
+.f-estrella:disabled { filter: grayscale(.6) brightness(.6); }
+.f-actual-texto { min-height: 0; }
+.foto .ws-acorde { margin: 0; font: 800 66px/1 var(--serif); color: #f2d6a6; text-shadow: 0 0 26px rgba(255, 168, 70, .55), 0 0 4px rgba(255, 190, 110, .35); overflow-wrap: anywhere; }
+.foto .ws-acorde.largo { font-size: 46px; line-height: 66px; }
+.foto .ws-acorde.mensaje { font-size: 26px; line-height: 1.2; text-shadow: none; }
+.foto .ws-grado { text-wrap: balance; margin: 2px 0 0; min-height: 2.7em; font-size: 13px; line-height: 1.35; color: #e8d5b4; }
+.foto .ws-tambien:empty { display: none; }
+.foto .ws-tambien { margin: 0; min-height: 0; font-size: 12px; color: #b9a58b; }
+/* a gold rod, no rivets (the author, 2026-11-19) */
+.f-varilla { display: block; flex: none; height: 4px; margin: 4px 6px; border-radius: 2px; background: linear-gradient(#f4d996, #b88a3c 55%, #6e4c1c); box-shadow: 0 2px 2px rgba(0, 0, 0, .6); }
+.foto .ws-formula-notas { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; min-height: 56px; }
+.foto .ws-tono-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  max-width: calc((100% - 16px) / 5);
+  height: 56px;
+  justify-content: space-between;
+  padding: 6px 4px 12px 2px;
+  container-type: inline-size;
+  border: 0;
+  border-radius: 0;
+  background: url('/piezas/postit.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+}
+.foto .ws-tono-pill b { font: 800 21px/1 var(--serif); color: #241509; }
+.foto .ws-tono-pill small { font: 600 clamp(8.5px, 16.5cqi, 11px)/1.05 var(--mono); color: #4a3220; text-align: center; letter-spacing: -.04em; }
+.foto .ws-acciones { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; }
+.foto .ws-acciones button { min-width: 0; padding: 0 8px; font-size: 12.5px; }
+.foto .ws-acciones .f-boton1 { flex: 1.65; }
+.foto .ws-acciones .f-boton2 { flex: 1; }
+/* The key signature carved in the leather (pentagrama.webp is the groove of the author's staff). */
+.ws-actual .ws-armadura { flex: none; height: 100px; display: flex; flex-direction: row; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.foto .ws-pentagrama { height: 100%; flex: 0 1 auto; min-height: 0; width: auto; max-width: 72%; padding: 0; background: none; border: 0; box-shadow: none; filter: none; }
+.foto .ws-pentagrama .linea { stroke: #caa560; stroke-width: 1.6; }
+.foto .ws-pentagrama .cabeza, .foto .ws-pentagrama .alteracion { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, .7)); }
+.foto .ws-pentagrama .cabeza { fill: #d8b46c; }
+.foto .ws-pentagrama .alteracion path { stroke: #d8b46c; stroke-width: 1.8; }
+.foto .ws-pentagrama .alteracion .gruesa { stroke-width: 2.6; }
+.foto .ws-armadura .ws-panel-texto { flex: 1; margin: 0; font: 700 15px/1.3 var(--serif); color: #efe2c6; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+
+/* Don Tempo's card, whole as the author's image has it (pin, metronome, curled corner), as wide as its
+   column and inside its frame: its height follows from the width. */
+.f-tempo-zona { flex: 1 1 0; min-height: 110px; display: flex; align-items: flex-end; justify-content: flex-start; container-type: size; }
+/* the card keeps its shape: as wide as the column, unless the column is too low for that */
+.foto .ws-tempo {
+  position: relative;
+  flex: none;
+  width: min(100cqw, 174.8cqh);
+  aspect-ratio: 930 / 532;
+  container-type: inline-size;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url('/piezas/tempo.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+  color: #2a160c;
+}
+.foto .ws-tempo > span {
+  position: absolute;
+  left: 37%;
+  right: 6%;
+  top: 27%;
+  bottom: 13%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font: 500 clamp(11px, 4.6cqw, 15px)/1.3 var(--serif);
+  color: #2b170c;
+}
+/* The pendulum, rendered from the 3D model on its own: it swings around its pivot while Don Tempo speaks. */
+.f-pendulo { position: absolute; left: 4.95%; top: 3.76%; width: 30.32%; height: 72.37%; background: url('/piezas/tempo-pendulo.webp') 0 0 / 100% 100%; transform-origin: 44.3% 66.43%; pointer-events: none; }
+.ws-tempo.habla .f-pendulo { animation: f-vaiven .5s ease-in-out infinite alternate; }
+@keyframes f-vaiven { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+@media (prefers-reduced-motion: reduce) { .ws-tempo.habla .f-pendulo { animation: none; } }
+.foto .ws-tempo .f-tempo-nombre { position: absolute; left: 37%; top: 12.5%; display: flex; align-items: center; gap: 6px; white-space: nowrap; font: 800 clamp(13px, 6cqw, 19px)/1 var(--serif); color: #3a1d0c; }
+.foto .ws-tempo .ws-badge {
+  position: static;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: url('/piezas/led-rojo.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ 2 · centre: degrees, wheel, finder */
+.ws-centro.f-marco { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) 6px minmax(0, 1fr); gap: 14px; }
+.f-centro-izq, .f-centro-der { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+.f-varilla-v { display: block; width: 5px; height: calc(100% - 40px); margin-top: 20px; border-radius: 3px; background: linear-gradient(90deg, #6e4c1c, #f4d996 40%, #b88a3c 70%, #5a3a10); box-shadow: 2px 0 3px rgba(0, 0, 0, .6); }
+
+/* the author's brass plate (lote-3/grados), its keys pieces of their own */
+.ws-grados-barra.f-grados { flex-direction: row; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; flex: none; padding: 14px 22px; border-image: url('/piezas/grados-marco.webp') 50 fill / 25px stretch; background: none; /* seam cover */ background-image: url('/piezas/grados-marco.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .ws-grados-etq { font: 600 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #e1cba6; }
+.foto .ws-grados-lista { display: flex; gap: 8px; flex-wrap: nowrap; }
+.foto .ws-grado-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 50px;
+  height: 72px;
+  min-width: 0;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 0;
+  background: url('/piezas/grado-off.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+  transition: none;
+}
+.foto .ws-grado-btn:hover { background-image: url('/piezas/grado-off.webp'); filter: brightness(1.18); transform: none; }
+.foto .ws-grado-btn b { font: 700 21px/1 var(--serif); color: #ecd6ad; }
+.foto .ws-grado-btn small { font: 700 12px/1 var(--mono); color: #e2cfa8; }
+.foto .ws-grado-btn.actual { background-image: url('/piezas/grado-on.webp'); box-shadow: none; }
+.foto .ws-grado-btn.actual b, .foto .ws-grado-btn.actual small { color: #3a1a05; }
+
+.foto .ws-rueda-zona { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
+.foto .ws-rueda { padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; width: auto; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: 1; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
+.foto .sector path { fill: transparent; stroke: none; transition: fill .25s; }
+.foto .sector text { font: 700 13px var(--serif); fill: #e8d3ad; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+.foto .sector.min text { font: 600 8px var(--serif); }
+.foto .sector:hover { transform: none; }
+.foto .sector:hover path { fill: rgba(255, 210, 140, .1); }
+.foto .sector.tono path { fill: rgba(255, 196, 110, .08); }
+.foto .sector.tonica path { fill: rgba(255, 180, 80, .16); }
+.foto .sector.seguro path { fill: rgba(70, 200, 120, .34); stroke: none; }
+.foto .sector.min.seguro path { fill: rgba(70, 200, 120, .5); }
+.foto .sector.min.sabor path { fill: rgba(255, 190, 70, .5); }
+.foto .sector.min.arriesgado path { fill: rgba(240, 90, 60, .52); }
+.foto .sector.sabor path { fill: rgba(255, 190, 70, .34); stroke: none; }
+.foto .sector.arriesgado path { fill: rgba(240, 90, 60, .36); stroke: none; }
+.foto .sector.actual path { fill: rgba(255, 160, 60, .55); stroke: #ffd28a; stroke-width: .9; filter: none; }
+.foto .sector.actual text { fill: #fff3dd; }
+.foto .sector.foco path { stroke: #ffe1a8; stroke-width: .9; }
+.foto .ws-rueda .centro circle { fill: transparent; stroke: none; }
+.foto .ws-rueda .centro text { font: 800 17px var(--serif); fill: #ecd6ad; text-anchor: middle; }
+.foto .ws-rueda .centro text.peq { font: 600 5.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; fill: #c8b088; }
+
+/* the author's finder (lote-3/buscador): its frame, title plate, field, «Use» button and chips */
+.ws-buscador.f-buscador { padding: 26px 42px 28px; border-image: url('/piezas/buscador-marco.webp') 120 fill / 30px stretch; background: none; flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: none; margin: 0; /* seam cover */ background-image: url('/piezas/buscador-marco.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-placa-titulo {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 240px;
+  height: 34px;
+  margin: 0;
+  background: url('/piezas/buscador-titulo.webp') 0 0 / 100% 100%;
+  font: 700 15px var(--serif);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #24150a;
+}
+.f-buscar-fila { display: flex; gap: 12px; align-items: center; }
+.foto .ws-buscar {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: url('/piezas/buscador-campo.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+  font: 500 19px var(--mono);
+  letter-spacing: .04em;
+  color: #ecd6ad;
+}
+.foto .ws-buscar::placeholder { color: #8f7d66; font-size: 14px; }
+.f-usar.ws-btn { width: 104px; height: 42px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: url('/piezas/buscador-usar.webp') 0 0 / 100% 100%; box-shadow: none; font: 600 18px var(--serif); color: #f6e3c2; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.f-usar.ws-btn:hover:not(:disabled) { background: url('/piezas/buscador-usar.webp') 0 0 / 100% 100%; filter: brightness(1.12); transform: none; }
+.foto .ws-buscador-pop { position: static; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.foto .ws-buscador .ws-panel-nota { margin: 0; font-size: 13px; color: #e1cba6; min-height: 1.4em; }
+.f-linea { display: block; height: 1px; margin: 2px 4px; background: linear-gradient(90deg, transparent, rgba(190, 140, 80, .6) 6%, rgba(190, 140, 80, .6) 94%, transparent); box-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+.foto .ws-predicciones, .foto .ws-tonos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.foto .ws-pred-etq, .foto .ws-tonos > span { width: 100%; font-size: 12px; color: #c9b495; }
+.foto .ws-pred-pill { height: 32px; padding: 0 14px; border: 0; border-radius: 0; background: url('/piezas/ficha-clara.webp') 0 0 / 100% 100%; font: 600 13px var(--mono); color: #241509; box-shadow: none; }
+.foto .ws-tonos .ws-btn { height: 32px; min-height: 0; padding: 0 12px; border: 0; border-radius: 0; background: url('/piezas/ficha-oscura2.webp') 0 0 / 100% 100%; box-shadow: none; font: 600 13px var(--mono); color: #e8d3ad; }
+.foto .ws-tonos .ws-btn:hover { background: url('/piezas/ficha-oscura2.webp') 0 0 / 100% 100%; filter: brightness(1.25); transform: none; }
+.foto .ws-tonos .ws-btn.actual { color: #ffcf73; box-shadow: inset 0 0 0 1px rgba(255, 190, 90, .5); border-radius: 6px; }
+
+.f-recientes.f-nogal { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; min-height: 0; }
+.f-reciente {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0 2px;
+  border: 0;
+  background: url('/piezas/celda.webp') 0 0 / 100% 100%;
+  font: 700 22px var(--serif);
+  color: #241509;
+  overflow: hidden;
+  cursor: grab;
+}
+.foto .f-reciente { font: 800 23px/1 var(--serif); letter-spacing: -.01em; color: #6a1e0b; text-shadow: 0 1px 0 rgba(255, 240, 210, .6); }
+.foto .f-reciente.medio { font-size: 19px; }
+.foto .f-reciente.largo { font-size: 14px; letter-spacing: -.03em; }
+.f-reciente:hover { filter: brightness(1.08); }
+.f-reciente.vacia { background-image: url('/piezas/ranura.webp'); opacity: .7; cursor: default; }
+
+/* ------------------------------------------------------------------ 2 · right: what can follow */
+.ws-sugerencias.f-marco { grid-column: 4; grid-row: 2; display: flex; flex-direction: column; gap: 8px; }
+.foto .ws-sugerencias-cab { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.f-niveles { flex: 1; min-height: 0; overflow-x: visible; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 6px; }
+.f-niveles::-webkit-scrollbar { display: none; }
+.foto .ws-grupo { margin: 0; }
+.foto .ws-grupo h3 { display: flex; align-items: center; gap: 8px; height: 22px; margin: 0 0 12px; font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.f-led { display: block; width: 14px; height: 14px; background: url('/piezas/led-verde.webp') 0 0 / 100% 100%; }
+.ws-grupo.seguro h3 { color: #a9dca9; }
+.ws-grupo.sabor h3 { color: #f2bf5b; }
+.ws-grupo.sabor .f-led { background-image: url('/piezas/led-ambar.webp'); }
+.ws-grupo.arriesgado h3 { color: #ee7b62; }
+.ws-grupo.arriesgado .f-led { background-image: url('/piezas/led-rojo.webp'); }
+/* Help: a grey «?» and a speech bubble like Don Tempo's in the basement, its tail on the «?» (Help.tsx). */
+.f-ayuda { position: relative; display: inline-flex; }
+/* the «?» looks small but its touch area is 26 px (ui-ux-pro-max: web targets ≥ 24 px) */
+.f-ayuda-btn { position: relative; }
+.f-ayuda-btn::after { content: ''; position: absolute; inset: -4px; }
+.foto .ws-info { width: 18px; height: 18px; padding: 0; border: 1.5px solid #cdbc9a; border-radius: 50%; background: rgba(20, 14, 8, .25); font: 700 11px/15px var(--mono); color: #e6d6b6; letter-spacing: 0; }
+.foto .ws-info:hover, .foto .ws-info[aria-expanded='true'] { border-color: #e2cfaa; color: #f0dfbd; }
+.f-ayuda-instrumento .ws-info { width: 24px; height: 24px; font-size: 13px; line-height: 21px; }
+.foto .f-globo {
+  position: absolute;
+  top: calc(100% + 12px);
+  z-index: 40;
+  width: 270px;
+  padding: 12px 14px 13px;
+  border-radius: 14px;
+  background: #f3e6cf;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+  pointer-events: none;
+  font: 400 13.5px/1.45 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  color: #2a160c;
+  animation: f-globo .18s ease-out;
+}
+.f-ayuda.start .f-globo { left: -14px; }
+.f-ayuda.end .f-globo { right: -14px; }
+.f-globo::after { content: ''; position: absolute; top: -9px; border: 10px solid transparent; border-top: 0; border-bottom-color: #f3e6cf; }
+.f-ayuda.start .f-globo::after { left: 13px; }
+.f-ayuda.end .f-globo::after { right: 13px; }
+.f-globo-nombre { display: block; margin-bottom: 3px; font: 800 12px var(--serif); letter-spacing: .04em; color: #b74311; }
+@keyframes f-globo { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .foto .f-globo { animation: none; } }
+.f-leyenda { display: flex; flex-direction: column; gap: 4px; }
+.f-leyenda i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; }
+.f-leyenda i.tension { background: #2fae66; }
+.f-leyenda i.cuidado { box-shadow: inset 0 0 0 1.5px #8f7d66; }
+.f-leyenda small { color: #6a5440; font-size: 12px; }
+
+/* A suggestion strip: the chord and its degree · a dashed cut · its colour versions. A click plays the
+   move from the current chord; hovering opens a little «Choose» tab above; each can be dragged to the tape. */
+.foto .ws-sug { margin: 0 0 3px; }
+.foto .ws-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  margin: 0;
+  padding: 0 14px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  border-image: url('/piezas/tira.webp') 16 fill / 8px stretch;
+  background: none;
+  box-shadow: none;
+  transition: none; /* seam cover */ background-image: url('/piezas/tira.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .ws-chip:hover { transform: none; background: none; }
+.f-sug { position: relative; display: inline-flex; }
+.foto .ws-chip-acorde, .foto .ws-color { display: flex; align-items: baseline; gap: 6px; padding: 4px 5px; border: 0; border-radius: 6px; background: none; color: #241509; cursor: grab; transition: background .15s, text-shadow .15s; }
+.foto .ws-chip-acorde b { min-width: 0; font: 800 23px/1 var(--serif); color: #241509; }
+.foto .ws-chip-acorde small { font: 600 13px var(--mono); color: #4a3220; }
+.foto .ws-colores { display: flex; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.foto .ws-color { padding: 4px 3px; }
+.foto .ws-color b { min-width: 0; font: 700 15.5px/1 var(--serif); color: #6e3010; white-space: nowrap; }
+.foto .ws-chip-acorde:hover, .foto .ws-color:hover, .foto .ws-chip-acorde:focus-visible, .foto .ws-color:focus-visible { background: rgba(255, 200, 120, .35); }
+.foto .ws-chip-acorde.actual b, .foto .ws-color.actual b { color: #b74311; }
+.f-corte { flex: none; align-self: center; height: 60%; margin: 0 4px; border-left: 2px dashed rgba(90, 58, 30, .55); }
+.f-elegir {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: 10;
+  padding: 4px 11px 5px;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(#c8642c, #9c4316);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 210, 160, .45);
+  font: 700 12px var(--mono);
+  letter-spacing: .04em;
+  color: #fff1dd;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(.8);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition: opacity .16s, transform .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+/* its tail, and a bridge over the gap so the pointer can travel up to it */
+.f-elegir::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #9c4316; }
+.f-elegir::before { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 5px; }
+/* only under the pointer (or the keyboard's focus): never two at once */
+.f-sug:hover .f-elegir, .f-sug:has(:focus-visible) .f-elegir { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+.f-elegir:hover { filter: brightness(1.12); }
+@media (prefers-reduced-motion: reduce) { .f-elegir { transition: opacity .1s; transform: translate(-50%, 0); } }
+.foto .ws-vacio { font-size: 12.5px; color: #b9a58b; }
+
+/* ------------------------------------------------------------------ 3 · bottom: instrument (mock-up F3) */
+/* Its own frame: walnut with a screwed plate (lote-4/marco-diapason, 9-slice). The four screws sit about
+   36 × 50 px in from the corners: the padding keeps everything clear of them. */
+.ws-panel-guitarra.f-instrumento-marco {
+  grid-column: 1 / 3;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 36px 58px 40px;
+  border-image: url('/piezas/marco-instrumento.webp') 100 fill / 62px stretch;
+  background: none; /* seam cover */ background-image: url('/piezas/marco-instrumento.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .ws-panel-cab { display: flex; align-items: center; gap: 12px; height: 38px; margin: 0; flex: none; }
+.foto .ws-panel-cab > * { flex: none; }
+.foto .ws-panel-hueco { flex: 1 1 0; }
+/* guitar plaque · lever · piano plaque, one button; the plaque of the instrument on screen is lit */
+.f-cambio { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; }
+.f-placa { display: block; width: 36px; height: 36px; background: 0 0 / 100% 100%; filter: brightness(.62) saturate(.8) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); transition: filter .15s; }
+.f-placa.guitarra { background-image: url('/piezas/placa-guitarra.webp'); }
+.f-placa.piano { background-image: url('/piezas/placa-piano.webp'); }
+.f-placa.on { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 6px rgba(255, 190, 110, .35)); }
+.f-palanca { display: block; width: 72px; height: 25px; background: url('/piezas/palanca-izq.webp') 0 0 / 100% 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+.f-palanca.der { background-image: url('/piezas/palanca-der.webp'); }
+.f-palanca::after { background-image: url('/piezas/palanca-izq.webp'), url('/piezas/palanca-der.webp'); }
+.f-cambio:hover .f-placa:not(.on) { filter: brightness(.85) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+/* the shape on its brass plate (guitar), the octave of the computer keyboard (piano) */
+.foto .ws-postura.f-postura { display: grid; place-items: center; width: 112px; height: 36px; background: url('/piezas/placa-postura.webp') 0 0 / 100% 100%; font: 700 14px var(--mono); letter-spacing: .08em; color: #2a1a10; text-shadow: 0 1px 0 rgba(255, 230, 180, .5); }
+.foto .ws-octava { min-width: 0; font: 600 12px var(--mono); color: #efe2c6; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.foto .ws-panel-cab .ws-panel-nota { font: 600 12px var(--mono); color: #efe2c6; white-space: nowrap; }
+/* The arpeggio's eight steps, lamps in a dark slot: dim until there is an arpeggio, lit on the step that sounds. */
+.foto .ws-arp.f-ranura { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 5px; height: 38px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-image: url('/piezas/ranura-lamparas.webp') 40 fill / 14px stretch; /* seam cover */ background-image: url('/piezas/ranura-lamparas.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .ws-arp .f-perilla, .foto .ws-arp .f-perilla.on, .foto .ws-arp .f-perilla.mudo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  /* the lamp of sheet 10, its mesh darkened in the middle so the note reads */
+  background: radial-gradient(circle, rgba(8, 5, 3, .72) 0 47%, transparent 50%), url('/piezas/lampara.webp') 0 0 / 100% 100%;
+  box-shadow: none;
+  transform: none;
+  text-decoration: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6));
+  transition: filter .1s;
+}
+.f-perilla span { font: 700 10.5px/1 var(--mono); letter-spacing: -.05em; color: #f6e7c8; text-shadow: 0 1px 2px #000; }
+.foto .ws-arp .f-perilla:disabled span { color: #b8a582; font-size: 13px; }
+.foto .ws-arp .f-perilla:hover:not(:disabled) { filter: brightness(1.2) drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+.foto .ws-arp .f-perilla.on { background: radial-gradient(circle, #ffd27a 0, #f39a2c 34%, #b85a12 47%, transparent 50%), url('/piezas/lampara.webp') 0 0 / 100% 100%; filter: drop-shadow(0 0 7px rgba(255, 170, 60, .95)); }
+.foto .ws-arp .f-perilla.on span { color: #1a0900; text-shadow: none; }
+.f-perilla span.alterada { font-size: 9px; letter-spacing: -.08em; }
+.foto .ws-arp .f-perilla.mudo span { color: #8c7a62; text-decoration: line-through; }
+/* ‹ Position 1 of 3 › */
+.f-posicion { display: flex; align-items: center; gap: 10px; }
+.f-cuadro { width: 34px; height: 32px; padding: 0; border: 1px solid transparent; border-image: url('/piezas/cuadro-oscuro.webp') 18 fill / 9px stretch; background: none; font: 700 16px/1 var(--mono); color: #f0dfc2; /* seam cover */ background-image: url('/piezas/cuadro-oscuro.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-cuadro { filter: brightness(1.35) drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.f-cuadro:hover:not(:disabled) { filter: brightness(1.6) drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.f-cuadro:disabled { opacity: .45; }
+/* the leather buttons of the tape, cloned: strum (rust), arpeggio (dark), random (oxblood) */
+.foto .f-cuero { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 120px; height: 36px; min-height: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 0; border-image: url('/piezas/boton-cinta-1.webp') 18 fill / 10px stretch; background: none; box-shadow: none; transform: none; font: 600 12.5px var(--mono); color: #f6e3c2; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); white-space: nowrap; /* seam cover */ background-image: url('/piezas/boton-cinta-1.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .f-cuero.dos { border-image-source: url('/piezas/boton-cinta-2.webp'); /* seam cover */ background-image: url('/piezas/boton-cinta-2.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .f-cuero.tres { border-image-source: url('/piezas/boton-cinta-3.webp'); /* seam cover */ background-image: url('/piezas/boton-cinta-3.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.foto .f-cuero:hover:not(:disabled) { transform: none; filter: brightness(1.15); }
+.foto .f-cuero:disabled { filter: grayscale(.5) brightness(.6); }
+.foto .f-cuero.esperando { animation: f-parpadeo .6s steps(2) infinite; }
+.foto .f-cuero.activo { color: #ffcf73; }
+.f-acciones-cab { display: flex; gap: 10px; }
+.f-acciones-cab .f-cuero { width: 104px; }
+.f-acciones-cab .f-guardar-arp { width: 150px; }
+.f-dado { display: inline-block; flex: none; width: 14px; height: 14px; vertical-align: -2px; }
+@keyframes f-parpadeo { 50% { filter: brightness(1.5); } }
+.f-instrumento { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.f-instrumento[hidden] { display: none; }
+/* The author's keyboard, five octaves over the whole width: the keys are transparent buttons over its keys (Piano.tsx). */
+.foto .ws-piano { position: relative; height: 100%; padding: 0; border: 0; border-radius: 0; box-shadow: 0 6px 10px rgba(0, 0, 0, .45); background: url('/piezas/piano.webp') 0 0 / 100% 100%; }
+.foto .tecla { top: 2.6%; margin: 0; border-radius: 0 0 3px 3px; background: none; box-shadow: none; transform: none; transition: background .12s; }
+.foto .tecla.blanca { height: 86.2%; }
+.foto .tecla.negra { height: 54.7%; }
+.foto .tecla.on.blanca { background: linear-gradient(rgba(255, 176, 80, .5), rgba(240, 132, 40, .62)); }
+.foto .tecla.bajo.blanca { background: linear-gradient(rgba(240, 130, 40, .62), rgba(214, 96, 18, .78)); }
+.foto .tecla.on.negra { background: linear-gradient(rgba(255, 150, 50, .25), rgba(255, 140, 40, .75)); }
+.foto .tecla.bajo.negra { background: linear-gradient(rgba(240, 110, 30, .35), rgba(240, 110, 30, .9)); }
+.foto .tecla.pulsada, .foto .tecla.blanca.pulsada { box-shadow: inset 0 0 0 999px rgba(60, 30, 10, .16); transform: none; }
+.foto .tecla .oct { bottom: 4px; color: #8a6f52; font-size: 9px; }
+/* The computer key letters of the white keys sit under the end of the black keys, over the dots. */
+.foto .tecla.blanca .pc { bottom: 29px; color: #5a412b; }
+.foto .tecla.blanca .punto { bottom: 16px; }
+/* The neck, and strum / arpeggio / random in a column on its right. */
+.f-instrumento.f-guitarra { flex-direction: row; align-items: stretch; gap: 16px; margin: 0 -14px 0 -18px; }
+.f-mastil-zona { position: relative; flex: 1; min-width: 0; display: flex; }
+.foto .ws-panel-guitarra .ws-mastil { height: 100%; width: 100%; max-height: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+.foto .ws-mastil .nota text { font-size: 9.8px; letter-spacing: -.04em; }
+.foto .ws-mastil .nota.pisada text { font-size: 11px; letter-spacing: -.04em; }
+.foto .ws-mastil .numero { font: 700 11px var(--mono); fill: #efe2c6; }
+.foto .ws-panel-pie { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0 40px; font-size: 13px; color: #f6ead2; text-align: center; text-shadow: 0 1px 3px #000; background: rgba(20, 14, 8, .45); }
+.f-botones-col .f-cuero { width: 112px; }
+.f-botones-col { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+
+/* ------------------------------------------------------------------ 3 · bottom: the tape (mock-up F3) */
+/* In the rounded walnut frame (the guitar picture of lote-3, emptied); its rounded inner corners are
+   about 32 px: the padding keeps the content off them. */
+.ws-cinta-barra.f-cinta-marco {
+  grid-column: 3 / 5;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 0;
+  padding: 36px 40px 30px;
+  border-image: url('/piezas/marco-cinta.webp') 150 fill / 80px stretch;
+  background: none; /* seam cover */ background-image: url('/piezas/marco-cinta.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-secciones { display: flex; align-items: center; gap: 6px; flex: none; }
+.f-seccion { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border: 1px solid transparent; background: none; border-image: url('/piezas/cuadro-oscuro.webp') 18 fill / 9px stretch; font: 600 12px var(--mono); color: #e8d3ad; white-space: nowrap; /* seam cover */ background-image: url('/piezas/cuadro-oscuro.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-seccion:hover { filter: brightness(1.2); }
+.f-seccion[aria-selected='true'] { color: #ffcf73; filter: brightness(.82); box-shadow: inset 0 0 0 1px rgba(255, 190, 90, .45); border-radius: 6px; }
+/* a lamp on each part: lit when it has chords saved */
+.f-seccion-led { display: block; width: 7px; height: 7px; border-radius: 50%; background: #241c14; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 230, 190, .15); }
+.f-seccion.con .f-seccion-led { background: radial-gradient(circle at 40% 35%, #c8ffb0, #3ad07a 55%, #1d7a40); box-shadow: 0 0 6px rgba(80, 230, 120, .7); }
+.f-seccion-arp { position: relative; top: -2px; display: inline-block; margin-left: 4px; font: 700 12px var(--serif); color: #ffb430; text-shadow: 0 0 5px rgba(255, 170, 40, .7); }
+.f-seccion.aviso { animation: f-parpadeo .6s steps(2) 4; }
+.f-cancion { margin-left: auto; }
+.f-cancion .f-desplegable.f-laton { width: 132px; height: 30px; }
+.f-cancion .f-desplegable select { font-size: 13px; padding: 0 30px 0 12px; }
+.f-cinta-fila { flex: 1; min-height: 0; display: flex; align-items: flex-start; gap: 20px; padding-top: 6px; }
+/* The window (lote-3/cinta): its ends kept whole, its middle stretched. The reels sit inside the housing,
+   bigger than the window and cut by its rim: each box stays still and its reel turns inside, with the
+   scroll and while the tape plays (sketch C2 of 2026-12-05). The tape runs on under the reels. */
+.f-ventana { position: relative; flex: 1; min-width: 0; height: 160px; border: 1px solid transparent; border-image: url('/piezas/ventana-carretes.webp') 0 190 fill / 0 165px stretch; /* seam cover */ background-image: url('/piezas/ventana-carretes.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-carrete { position: absolute; top: 21px; width: 112px; height: 123px; overflow: hidden; z-index: 2; pointer-events: none; }
+.f-carrete::before { content: ''; position: absolute; top: 50%; width: 150px; height: 150px; margin-top: -75px; background: 0 0 / 100% 100% no-repeat; rotate: var(--giro, 0deg); transition: rotate .15s ease-out; filter: sepia(.45) saturate(1.25) brightness(.85); }
+.f-carrete.izq { left: 16px; border-radius: 12px 0 0 12px; }
+.f-carrete.izq::before { left: -56px; background-image: url('/piezas/carrete-izq.webp'); }
+.f-carrete.der { right: 16px; border-radius: 0 12px 12px 0; }
+.f-carrete.der::before { right: -56px; background-image: url('/piezas/carrete-der.webp'); }
+.f-ventana.gira .f-carrete::before { animation: f-gira 3s linear infinite; }
+@keyframes f-gira { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .f-ventana.gira .f-carrete::before { animation: none; } .f-carrete::before { transition: none; } }
+/* the rim's shadow falls over the cut reels and the cards */
+.f-ventana::after { content: ''; position: absolute; left: 16px; right: 16px; top: 21px; bottom: 16px; z-index: 3; pointer-events: none; border-radius: 6px;
+  box-shadow: inset 0 9px 9px -4px rgba(0, 0, 0, .85), inset 0 -6px 7px -4px rgba(0, 0, 0, .7), inset 9px 0 9px -4px rgba(0, 0, 0, .8), inset -9px 0 9px -4px rgba(0, 0, 0, .8); }
+.foto .ws-cinta::before, .foto .ws-cinta::after { display: none; }
+/* centred on the well's floor; the first card close to the left reel */
+.foto .ws-cinta {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 22px;
+  bottom: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0 28px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+.foto .ws-cinta::-webkit-scrollbar { display: none; }
+.foto .ws-celda, .foto .ws-celda-ranura {
+  position: relative;
+  flex: 0 0 66px;
+  min-width: 0;
+  height: 102px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.foto .ws-celda { background: url('/piezas/celda.webp') 0 0 / 100% 100%; animation: none; cursor: grab; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .65)); }
+/* The cards bend round the reels at both ends, as if the tape went round them: a scroll-driven animation
+   per card (no script). Where it is not supported the plain fade of the tape stays. */
+@supports (animation-timeline: view()) {
+  .foto .ws-celda, .foto .ws-celda-ranura { animation: f-tambor linear both; animation-timeline: view(inline); animation-range: entry 0% exit 100%; }
+  @keyframes f-tambor {
+    entry 0% { transform: perspective(260px) rotateY(80deg); transform-origin: 0 50%; opacity: 0; }
+    entry 30% { opacity: 0; }
+    entry 100% { transform: perspective(260px) rotateY(0deg); transform-origin: 0 50%; opacity: 1; }
+    exit 0% { transform: perspective(260px) rotateY(0deg); transform-origin: 100% 50%; opacity: 1; }
+    exit 70% { opacity: 0; }
+    exit 100% { transform: perspective(260px) rotateY(-80deg); transform-origin: 100% 50%; opacity: 0; }
+  }
+}
+.foto .ws-celda.sonando { filter: brightness(1.12) drop-shadow(0 0 7px rgba(255, 160, 50, .95)); }
+.foto .ws-celda.destino { filter: brightness(1.2) drop-shadow(0 0 5px rgba(255, 200, 120, .9)); }
+.foto .ws-celda-ranura { background: url('/piezas/ranura.webp') 0 0 / 100% 100%; opacity: .8; }
+.foto .ws-celda-num, .foto .ws-ranura-num { position: absolute; top: 6px; left: 7px; padding: 0; border: 0; line-height: 1; font: 700 11px var(--mono); color: #5a3e26; }
+.foto .ws-ranura-num { color: #c9b08a; }
+.foto .ws-celda-acorde { position: absolute; inset: 24px 2px 6px; padding: 0; border: 0; background: none; font: 700 20px var(--serif); color: #241509; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.foto .ws-celda-acorde { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+.foto .ws-celda-acorde.media { font-size: 17px; letter-spacing: -.02em; }
+.foto .ws-celda-acorde.larga { font-size: 15px; letter-spacing: -.03em; }
+.foto .ws-celda-acorde .bajo { font-size: 15px; opacity: .85; }
+.foto .ws-celda .x { position: absolute; top: 2px; right: 4px; width: 14px; height: 16px; padding: 0; border: 0; background: none; font: 600 13px var(--mono); color: #4a3220; opacity: 1; }
+/* The cell's lamp: whether the part's saved arpeggio sounds over this chord (sketch of 2026-11-23). */
+.foto .ws-celda.con-arp .ws-celda-acorde { inset: 20px 2px 16px; }
+.foto .ws-celda-arp { position: absolute; bottom: 5px; left: 50%; width: 20px; height: 12px; margin-left: -10px; padding: 0; border: 0; background: none; cursor: pointer; }
+.foto .ws-celda-arp::after { content: ''; position: absolute; left: 6px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #3a2a1c; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 230, 190, .35); }
+.foto .ws-celda-arp.on::after { background: radial-gradient(circle at 40% 35%, #ffd27a, #f07a10 50%, #9a3c05); box-shadow: 0 0 0 1.5px #4a2408, 0 0 7px 2px rgba(240, 110, 10, .85); }
+.foto .ws-celda-arp:focus-visible { outline: 2px solid #ffcf73; outline-offset: 1px; border-radius: 4px; }
+.f-cinta-botones { width: 120px; flex: none; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.f-cinta-botones .ws-btn { width: 100%; height: 36px; min-height: 0; padding: 0 8px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; transform: none; font: 600 12.5px var(--mono); color: #f6e3c2; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); white-space: nowrap; }
+.f-cinta-botones .ws-btn:hover { transform: none; filter: brightness(1.15); }
+.f-cinta-botones .f-play, .f-cinta-botones .f-play:hover { border-image: url('/piezas/boton-cinta-1.webp') 18 fill / 10px stretch; background: none; /* seam cover */ background-image: url('/piezas/boton-cinta-1.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-cinta-botones .f-mid, .f-cinta-botones .f-mid:hover { border-image: url('/piezas/boton-cinta-2.webp') 18 fill / 10px stretch; background: none; /* seam cover */ background-image: url('/piezas/boton-cinta-2.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+.f-cinta-botones .f-guardar, .f-cinta-botones .f-guardar:hover { border-image: url('/piezas/boton-cinta-3.webp') 18 fill / 10px stretch; background: none; /* seam cover */ background-image: url('/piezas/boton-cinta-3.webp'); background-size: 100% 100%; background-repeat: no-repeat; background-origin: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .foto .f-cuero.esperando, .f-boton3.esperando { animation: none; filter: brightness(1.3); }
+}
+
+/* ------------------------------------------------------------------ the wedge: octave of the chords and of the arpeggio */
+/* Two visors like the tempo's, right after it, each with ‹ › (sketch approved 2026-11-23). */
+.f-oct { display: inline-flex; align-items: center; gap: 4px; }
+.f-oct .f-cuadro { width: 26px; height: 28px; font-size: 14px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.f-oct .f-cuadro:hover:not(:disabled) { filter: brightness(1.3) drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.f-oct-visor { position: relative; display: block; width: 74px; height: 64px; background: url('/piezas/visor.webp') 0 0 / 100% 100%; }
+.f-oct-visor b { position: absolute; top: 21px; left: 8px; width: 58px; height: 30px; display: grid; place-items: center; font: 700 21px var(--mono); color: #ffb347; text-shadow: 0 0 6px rgba(255, 150, 40, .7); }
+
+/* ------------------------------------------------------------------ 3 · instrument, sketches of 2026-11-23 */
+/* The lever and the help sit in a block as wide as the guitar's column, at the right of either header,
+   so the lever never moves when the instrument changes. */
+.f-cab-derecha { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 300px; }
+.f-cab-derecha .f-cambio { grid-column: 2; }
+.f-cab-derecha .f-ayuda-instrumento { grid-column: 3; justify-self: end; margin-right: 4px; }
+/* With «Guardar arpegio» the piano header is full: the lever and the help sit together at its end, so
+   the help never reaches the edge of the frame. */
+.f-piano .f-cab-derecha { display: flex; align-items: center; gap: 16px; width: auto; }
+.f-piano .f-cab-derecha .f-ayuda-instrumento { margin-right: 4px; }
+.ws-panel-guitarra.f-instrumento-marco.f-piano { padding: 40px 72px 46px 58px; }
+
+/* The author found too much empty frame around the neck: with the guitar, the header goes to a column on
+   the right (lever and help · positions · the arpeggio lamps · strum, arpeggio, random in a row · add to
+   the tape) and the neck takes the whole height and the rest of the width; it fills its box (Fretboard.tsx).
+   The column is compact so its last button stays clear of the frame's lower edge. */
+.ws-panel-guitarra.f-instrumento-marco.f-guitar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas: 'neck cab' 'neck pos' 'neck arp' 'neck btn' 'neck big';
+  column-gap: 18px;
+  row-gap: 5px;
+  padding: 40px 72px 46px 40px;
+}
+.f-guitar .ws-panel-cab { display: contents; }
+.f-guitar .f-cab-derecha { grid-area: cab; }
+.f-guitar .ws-panel-hueco { display: none; }
+.f-guitar .f-posicion { grid-area: pos; justify-content: space-between; }
+.f-guitar .f-posicion .f-cuadro { height: 28px; }
+.foto .f-guitar .ws-arp.f-ranura { grid-area: arp; justify-content: space-between; height: 34px; padding: 0 10px; }
+.foto .f-guitar .ws-arp .f-perilla { width: 24px; height: 24px; }
+.f-guitar .f-instrumento.f-guitarra { display: contents; }
+.f-guitar .f-mastil-zona { grid-area: neck; min-height: 0; overflow: hidden; }
+/* the three buttons in one row: stacked, the column was taller than the frame and spilled onto its lower edge */
+.f-guitar .f-botones-col { grid-area: btn; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; gap: 6px; }
+.foto .f-guitar .f-botones-col .f-cuero { width: auto; height: 34px; padding: 0 4px; font-size: 12px; gap: 4px; }
+.foto .f-guitar .f-cuero.f-grande { grid-area: big; align-self: start; width: auto; height: 34px; font-size: 14px; letter-spacing: .04em; }
+.foto .f-guitar .ws-mastil .nota text { font-size: calc(9.8px * var(--nota, 1)); }
+.foto .f-guitar .ws-mastil .nota.pisada text { font-size: calc(11px * var(--nota, 1)); }
+.foto .f-guitar .ws-mastil .numero { font-size: 14px; }
+
+/* ------------------------------------------------------------------ «My arpeggios» (sketch of 2026-12-05) */
+.f-arps { position: relative; flex: none; }
+.foto .f-arps-boton {
+  width: 210px; height: 50px; padding: 0 52px 0 18px; text-align: left;
+  border: 1px solid transparent; background: none;
+  border-image: url('/piezas/desplegable2.webp') 0 104 0 44 fill / 0 52px 0 22px stretch;
+  font: 600 17px var(--serif); color: #2a1a10; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); white-space: nowrap;
+}
+.foto .f-arps-boton:hover:not(:disabled) { filter: brightness(1.08); }
+.foto .f-arps-boton:disabled { filter: grayscale(.4) brightness(.7); cursor: default; }
+.f-arps-menu {
+  position: absolute; top: 54px; left: 0; z-index: 60; width: 360px; padding: 12px 10px 8px;
+  background: url('/piezas/papel.webp') center / 512px; border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(90, 55, 25, .55);
+  color: #2a1a10; white-space: nowrap;
+}
+.f-arps-menu h3 { margin: 0 8px 6px; font: 600 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #6b4421; }
+.f-arps-menu ul { margin: 0; padding: 0; list-style: none; }
+.f-arps-menu li { display: flex; align-items: center; border-bottom: 1px dashed rgba(90, 55, 25, .4); }
+.f-arps-menu li:last-child { border-bottom: 0; }
+.f-arps-menu li.on { background: rgba(196, 120, 40, .18); }
+.f-arps-elegir { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 0; background: none; font: 600 14px var(--mono); color: inherit; text-align: left; }
+.f-arps-elegir:hover { background: rgba(196, 120, 40, .12); }
+.f-arps-marca { width: 14px; flex: none; }
+.f-arps-parte { font: 600 12px var(--mono); color: #4e2c0e; }
+.f-arps-puntos { display: flex; gap: 3px; margin-left: auto; }
+.f-arps-puntos i { width: 7px; height: 7px; border-radius: 50%; background: #7a4a1e; }
+.f-arps-puntos i.mudo { background: transparent; box-shadow: inset 0 0 0 1px #7a4a1e; }
+.f-arps-borrar { width: 30px; height: 30px; flex: none; border: 0; background: none; font: 600 16px var(--mono); color: #8a5a2a; }
+.f-arps-borrar:hover { color: #b02a10; }
+.foto .f-arps-menu button:focus-visible { outline: 2px solid #b8661f; outline-offset: -2px; }
+
+/* The loop sign sits against its switch (author, 2026-12-05) */
+.foto .ws-interruptor.f-bucle { flex-direction: row; gap: 3px; margin-left: 10px; }
+.f-bucle-icono { flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); transition: filter .2s; }
+.f-bucle.on .f-bucle-icono { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)) drop-shadow(0 0 5px rgba(255, 190, 90, .85)); }
+@media (prefers-reduced-motion: reduce) { .f-bucle-icono { transition: none; } }
+
+/* The wedge of «Guarda tus canciones»: the same screwed board as in «Elige tus acordes», inside the screen */
+.f-canciones > .f-cuna-canciones { flex: none; flex-wrap: nowrap; height: 78px; margin: 0; box-sizing: border-box; border-bottom: 1px solid transparent; background-color: transparent; }
+/* The rest of the screen in the materials of «Elige tus acordes» (author, 2026-12-05): the walnut behind,
+   every block in a wood frame with leather, and the chords on paper like the tape's cells. */
+.f-escenario.f-canciones { display: flex; flex-direction: column; }
+.ws-carrusel.f-marco { flex: 0 0 290px; height: auto; border-bottom: 1px solid transparent; padding: 0; perspective: 900px; }
+.ws-carrusel .ws-pista-arrastre { z-index: 1; bottom: 26px; font-size: 12px; color: #e1cba6; }
+.foto .ws-hoja { gap: 8px; grid-template-columns: minmax(0, 1fr) 420px; overflow: visible; }
+.hoja-izq.f-marco, .hoja-der.f-marco { padding: 44px 40px; overflow-y: auto; border-left: 1px solid transparent; }
+.foto .hoja-titulo { color: #fff1dd; text-shadow: 0 1px 3px #000; }
+.foto .hoja-meta { font-size: 13px; color: #d9c4a2; }
+.foto .hoja-sec { border-bottom: 1px dashed rgba(225, 203, 166, .25); }
+.foto .hoja-nom { color: #e9b866; font-weight: 600; font-size: 12.5px; }
+.foto .hoja-ficha { display: grid; place-items: center; min-width: 54px; height: 66px; padding: 0 12px; border: 0; border-radius: 0; background: url('/piezas/celda.webp') 0 0 / 100% 100%; font: 700 19px var(--serif); color: #241509; }
+.foto button.hoja-ficha:hover { filter: brightness(1.08); }
+.foto .hoja-lista .hoja-ficha { min-width: 46px; height: 52px; font-size: 16px; }
+.foto .ws-hoja .ws-etq { margin: 0 0 12px; }
+.foto .hoja-acciones .ws-btn { height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 0; box-shadow: none; background: none; border-image: url('/piezas/boton-cinta-2.webp') 18 fill / 10px stretch; font: 600 13px var(--mono); color: #f6e3c2; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.foto .hoja-acciones .ws-btn.principal { border-image-source: url('/piezas/boton-cinta-1.webp'); }
+.foto .hoja-acciones .ws-btn.peligro { border-image-source: url('/piezas/boton-cinta-3.webp'); }
+/* Switched off (the last cassette can't be deleted), but still readable: the leather stays dim, not the words. */
+.foto .hoja-acciones .ws-btn:disabled { opacity: 1; filter: saturate(.35) brightness(.75); color: #fff1dd; }
+.foto .ws-hoja .ws-vacio { color: #d9c4a2; }
+@media (max-width: 900px) { .foto .ws-hoja { grid-template-columns: 1fr; } }
+.f-cuna-canciones .f-etiqueta { margin-right: -11px; }
+.f-cuna-canciones .ws-ayuda { font: 500 13px var(--mono); color: #f3e2c4; text-shadow: 0 1px 2px #000; }
+.f-cuna-canciones .f-boton1 { cursor: pointer; }
+.f-cuna-canciones .f-icono-btn { cursor: pointer; }
+.f-icono.acordes { background-image: url('/piezas/icono-acordes.webp'); width: 38px; height: 38px; }
+
+/* The key dropdown fits «Sin tonalidad» / «No key» (it read «Sin ton:», 2026-12-05). The ends of the
+   picture keep their size and only the middle stretches. */
+.f-campo-tono .f-desplegable { width: 176px; background: none; border-style: solid; border-width: 0 34px 0 18px; border-image: url('/piezas/desplegable.webp') 0 66 0 36 fill / 0 34px 0 18px; }
+.f-campo-tono .f-desplegable select { width: calc(100% + 52px); margin-left: -18px; }
+
+/* Dropdowns that unfold (sketch docs/diseno/bocetos-desplegables, author 2026-12-05): the selects open a
+   paper list like «Mis arpegios» that drops from the button in 180 ms. `base-select` works in Chrome and
+   Edge; other browsers keep their own list. */
+@keyframes desplegar { from { opacity: 0; transform: translateY(-8px) scaleY(.92); } to { opacity: 1; transform: none; } }
+.f-desplegable select, .f-desplegable select::picker(select) { appearance: base-select; }
+.f-desplegable select { display: flex; align-items: center; white-space: nowrap; }
+.f-desplegable select::picker-icon { display: none; }
+.f-desplegable select::picker(select) {
+  margin-top: 4px; padding: 8px 6px; min-width: anchor-size(width); border: 0; border-radius: 6px;
+  background: url('/piezas/papel.webp') center / 512px; color: #2a1a10;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(90, 55, 25, .55);
+  transform-origin: top center; animation: desplegar .18s cubic-bezier(.2, .8, .2, 1) both;
+}
+.f-desplegable option { padding: 5px 12px; border-radius: 4px; background: none; color: #2a1a10; font: inherit; text-shadow: none; }
+.f-desplegable option::checkmark { content: '✓'; color: #8a4a12; }
+.f-desplegable option:hover, .f-desplegable option:focus-visible { background: rgba(196, 120, 40, .22); outline: none; }
+.f-desplegable option:checked { background: rgba(196, 120, 40, .14); }
+.f-arps-menu { transform-origin: top center; animation: desplegar .18s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .f-desplegable select::picker(select), .f-arps-menu { animation: none; } }
+/* The cassette list sits at the bottom of the screen, so it opens upwards: it rises instead of dropping. */
+@keyframes desplegar-arriba { from { opacity: 0; transform: translateY(8px) scaleY(.92); } to { opacity: 1; transform: none; } }
+.f-cancion .f-desplegable select::picker(select) { margin: 0 0 4px; transform-origin: bottom center; animation-name: desplegar-arriba; }

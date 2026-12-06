@@ -1,0 +1,39 @@
+node_modules/
+dist/
+coverage/
+*.log
+test-results/
+playwright-report/
+
+# OS
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# Original hi-poly models (too large for Git — keep in modelos3d/ locally)
+modelos3d/
+
+# Inspiration folder (reference-only, not part of the app)
+inspiracion/
+
+# Replica / agent working directories
+replica/
+repos/
+.impeccable/
+
+# Binaries that don't belong in version control
+*.exe
+*.ipa
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Personal: local tool paths and private notes (kept on disk, never published)
+.mcp.json
+.codex/config.toml
+docs/tesis-evaluacion.md
+
+# Portable build and its zip (npm run portable)
+app/dist-portable/
+app/release/

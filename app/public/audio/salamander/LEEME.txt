@@ -1,0 +1,4 @@
+Salamander Grand Piano V3, by Alexander Holm.
+Licence: Creative Commons Attribution 3.0 (CC BY 3.0) - https://creativecommons.org/licenses/by/3.0/
+These 17 MP3 files are the copies published by the Tone.js project (https://tonejs.github.io/audio/salamander/),
+kept here unchanged so Tonetaste works without an internet connection.

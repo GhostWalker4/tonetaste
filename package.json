@@ -1,0 +1,18 @@
+{
+  "name": "tonetaste",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "app"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @tonetaste/app",
+    "build": "npm run build -w @tonetaste/app",
+    "test": "npm test --workspaces --if-present",
+    "e2e": "npm run e2e -w @tonetaste/app",
+    "portable": "npm run portable -w @tonetaste/app",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "license": "GPL-3.0-or-later"
+}

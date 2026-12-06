@@ -1,0 +1,154 @@
+/* Tonetaste — the interface over the 3D basement, ported from the approved sketch (boceto/estilo.css, v3). */
+
+:root {
+  --serif: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mano: "Caveat", cursive;
+}
+
+.sotano {
+  --negro: #060201; --oxido: #b74311; --papel: #d1b79a; --mostaza: #c39762; --ambar: #ffb35c;
+  --texto: #ead9c2; --texto-suave: rgba(234, 217, 194, 0.68);
+  position: fixed; inset: 0; overflow: hidden; background: #140b06; color: var(--texto); font-family: var(--mono);
+}
+.sotano button { font: inherit; color: inherit; cursor: pointer; }
+.sotano kbd { font-family: var(--mono); font-size: 0.75em; border: 1px solid rgba(234,217,194,.35); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+html.cursor-propio, html.cursor-propio * { cursor: none !important; }
+html.cursor-propio input, html.cursor-propio textarea { cursor: text !important; }
+.sotano .escena { position: absolute !important; inset: 0; display: block; }
+
+/* film grain and warm vignette */
+.sotano::after {
+  content: ""; position: absolute; inset: -50%; pointer-events: none; z-index: 5; opacity: .07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grano 1.2s steps(6) infinite;
+}
+@keyframes grano { 0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-4%)} 60%{transform:translate(-4%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)} }
+.sotano::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgba(10,5,2,.7) 100%); }
+
+/* ---------- welcome ---------- */
+.carga { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 40%, #2a120a 0%, var(--negro) 70%); transition: opacity .9s ease, visibility .9s; }
+.carga.oculto { opacity: 0; visibility: hidden; }
+.carga-caja { text-align: center; max-width: 520px; padding: 0 16px; }
+.carga h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(48px, 9vw, 92px); margin: 0; letter-spacing: -0.02em; color: var(--papel); text-shadow: 0 0 40px rgba(255,150,60,.25); }
+.carga-frase { color: var(--texto-suave); margin: 10px 0 22px; }
+.barra { height: 6px; background: #1d1210; border: 1px solid #3a2a22; border-radius: 99px; overflow: hidden; margin: 0 auto 26px; max-width: 320px; }
+.barra-progreso { height: 100%; width: 40%; background: linear-gradient(90deg, var(--oxido), var(--ambar)); border-radius: 99px; animation: cargando 1.4s ease-in-out infinite alternate; }
+.barra-progreso.lista { width: 100%; animation: none; transition: width .3s; }
+@keyframes cargando { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
+.btn-entrar { background: linear-gradient(#c8641f, #8f3410); color: #fff3e3 !important; border: 1px solid #e08a45; border-radius: 999px; padding: 12px 26px; font-weight: 600 !important; letter-spacing: .04em; box-shadow: 0 0 0 4px rgba(183,67,17,.18), 0 10px 30px rgba(183,67,17,.35); transition: transform .15s, opacity .3s; }
+.btn-entrar:disabled { opacity: .35; cursor: default; }
+.btn-entrar:not(:disabled):hover { transform: translateY(-2px); }
+.carga-nota { font-size: 11px; color: var(--texto-suave); margin: 22px 0 10px; letter-spacing: .04em; }
+.carga-enlace { background: none; border: 0; padding: 4px; font-size: 12px !important; color: var(--mostaza) !important; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- HUD ---------- */
+.hud[hidden] { display: none; }
+.hud-arriba { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 24px 32px; pointer-events: none; }
+.marca { display: flex; align-items: center; gap: 12px; color: var(--papel); }
+.logo { font-family: var(--mono); font-weight: 600; font-size: 15px; letter-spacing: .14em; }
+.controles { display: flex; gap: 22px; pointer-events: auto; }
+.texto-boton { background: none; border: 0; color: var(--papel) !important; font: 600 13px var(--mono) !important; letter-spacing: .14em; display: inline-flex; gap: 8px; align-items: center; padding: 6px 4px; opacity: .85; transition: opacity .2s, transform .2s; }
+.texto-boton:hover { opacity: 1; transform: translateY(-1px); }
+
+.titulo-estacion { position: absolute; right: 96px; top: 50%; transform: translateY(-50%); z-index: 10; text-align: right; max-width: min(460px, 40vw); pointer-events: none; transition: opacity .4s, transform .4s; }
+.titulo-estacion.escondido { opacity: 0; transform: translate(20px, -50%); }
+.titulo-estacion::before { content: ""; position: absolute; left: -80px; right: -60px; top: -60px; bottom: -60px; z-index: -1; background: radial-gradient(60% 60% at 65% 50%, rgba(12,6,2,.7), transparent 75%); }
+.numero { font-size: 11px; letter-spacing: .2em; color: var(--mostaza); margin: 0 0 8px; text-transform: uppercase; }
+.numero .sep { opacity: .5; }
+.titulo { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5vw, 68px); line-height: 1; margin: 0 0 10px; color: #f3e1c3; letter-spacing: -.01em; text-shadow: 0 2px 30px rgba(0,0,0,.6); }
+.titulo .palabra { display: inline-block; white-space: pre; }
+.titulo .letra { display: inline-block; opacity: 0; transform: translateY(.6em) scale(.9); animation: letra-rebote .7s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes letra-rebote { to { opacity: 1; transform: none; } }
+.frase { margin: 0 0 0 auto; max-width: 44ch; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; line-height: 1.7; color: rgba(243,225,195,.8); opacity: 0; animation: aparece .6s .25s forwards; }
+.version { margin: 10px 0 0; min-height: 1em; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #e0703a; }
+@keyframes aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.progreso { position: absolute; right: 40px; top: 50%; height: 46vh; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; justify-content: space-between; align-items: center; --avance: 0%; }
+.progreso::before { content: ""; position: absolute; right: 50%; top: 0; bottom: 0; width: 1px; background: rgba(209,183,154,.35); }
+.progreso::after { content: ""; position: absolute; right: calc(50% - 7px); top: calc(var(--avance) - 7px); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #ffd28a 0 35%, #e07a2a 60%, transparent 70%); box-shadow: 0 0 14px #ff9a40; transition: top .7s cubic-bezier(.34,1.56,.64,1); pointer-events: none; }
+.marca-paso { position: relative; background: none; border: 0; padding: 0; width: 18px; height: 18px; display: grid; place-items: center; }
+.marca-paso i { width: 12px; height: 1px; background: rgba(209,183,154,.6); }
+.marca-paso .nombre { position: absolute; right: 26px; white-space: nowrap; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--texto-suave); opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.marca-paso:hover .nombre, .marca-paso:focus-visible .nombre { opacity: 1; transform: none; }
+
+.pista { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10; margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--texto-suave); white-space: nowrap; transition: opacity .4s; pointer-events: none; }
+
+/* ---------- labels over the stations ---------- */
+.etiqueta-3d { position: absolute; left: 0; top: 0; z-index: 9; opacity: 0; pointer-events: none; transition: opacity .3s, background .2s; background: #e0952f; color: #1a0c05 !important; border: 0; border-radius: 3px; padding: 3px 8px; font: 600 11px var(--mono) !important; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 6px 16px rgba(0,0,0,.4); transform-origin: 50% 100%; }
+.etiqueta-3d::after { content: ""; position: absolute; left: 50%; bottom: -14px; width: 1px; height: 13px; background: rgba(224,149,47,.8); }
+.etiqueta-3d.visible { opacity: .9; pointer-events: auto; animation: pop .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop { from { opacity: 0; scale: .6; } }
+.etiqueta-3d b { margin-right: 6px; }
+.etiqueta-3d em { font-style: normal; opacity: .65; margin-left: 4px; }
+.etiqueta-3d.visible.activa, .etiqueta-3d.visible:hover { opacity: 1; background: #ffcf73; }
+.etiqueta-3d.ajustes { background: #ffcf73; }
+.etiqueta-3d.ajustes.visible { animation: pop .45s cubic-bezier(.34,1.56,.64,1), latido 2.4s .5s ease-in-out infinite; }
+@keyframes latido { 50% { box-shadow: 0 0 0 6px rgba(255,207,115,.25); } }
+
+/* ---------- Don Tempo's speech bubble ---------- */
+.globo { position: absolute; z-index: 20; left: 0; top: 0; max-width: 300px; padding: 12px 14px 13px; background: #f3e6cf; color: #2a160c; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.45); font-size: 13.5px; line-height: 1.45; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.globo.visible { opacity: 1; }
+.globo::after { content: ""; position: absolute; left: var(--cola, 22px); bottom: -9px; border: 10px solid transparent; border-top-color: #f3e6cf; border-bottom: 0; }
+.globo.acoplado::after { display: none; }
+.globo-nombre { display: block; font-family: var(--serif); font-weight: 800; font-size: 12px; letter-spacing: .04em; color: var(--oxido); margin-bottom: 3px; }
+.globo p { margin: 0; min-height: 1.4em; }
+
+/* ---------- side panel: intro and settings ---------- */
+.panel { position: absolute; top: 0; left: 0; bottom: 0; width: min(480px, 40vw); z-index: 15; padding: 80px 34px 34px; overflow-y: auto; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(28,15,10,.94), rgba(16,8,5,.96)); border-right: 1px solid #3b2a20; box-shadow: 30px 0 60px rgba(0,0,0,.5); transform: translateX(-104%); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.panel.abierto { transform: none; }
+.volver { position: absolute; top: 26px; left: 34px; background: none; border: 0; color: var(--texto-suave) !important; font-size: 14px !important; padding: 0; }
+.volver:hover { color: var(--papel) !important; }
+.separador { flex: 0 0 auto; height: 12px; margin: 26px -34px; background: linear-gradient(#4a4340, #2a2523 55%, #1a1615); border-top: 1px solid #6b625d; border-bottom: 1px solid #0c0a09; position: relative; }
+.separador::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle at 50% 50%, #b9aea6 0 1.6px, #6d625b 2.2px, transparent 3px); background-size: 38px 12px; background-position: 14px 0; opacity: .9; }
+.panel-kicker { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--mostaza); margin: 16px 0 8px; }
+.panel-titulo { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 3.4vw, 52px); line-height: 1.05; margin: 0 0 16px; color: var(--papel); }
+/* The intro of a station fills the panel: centred, in large type. */
+.panel-intro { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 8vh; }
+.panel-intro .texto { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.6; }
+.panel-intro .texto-suave { font-size: 14px; }
+.panel-campo { display: block; }
+.panel-campo select { font: 600 14px var(--mono); color: #fff1dd; background: #1e130c; border: 1px solid #4a3324; border-radius: 8px; padding: 7px 10px; }
+.sotano .texto { font-size: 15px; line-height: 1.55; color: var(--texto); margin: 0 0 8px; }
+.sotano .texto-suave { color: var(--texto-suave); font-size: 13.5px; line-height: 1.5; }
+.boton-principal { background: linear-gradient(#c8641f, #8f3410); color: #fff3e3 !important; border: 1px solid #e08a45; border-radius: 10px; padding: 10px 16px; font-weight: 600 !important; }
+.boton-principal.grande { align-self: flex-start; font-size: 20px !important; padding: 18px 34px; border-radius: 14px; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.boton-principal.grande:hover { transform: scale(1.05); }
+.boton-secundario { display: block; background: #24170f; border: 1px solid #4a3324; border-radius: 10px; padding: 9px 13px; font-size: 13px !important; color: #fff1dd !important; }
+.boton-secundario:hover { border-color: #e0952f; }
+
+/* ---------- full-screen work screen over the basement ---------- */
+.trabajo { position: absolute; inset: 0; z-index: 30; animation: trabajo-entra .45s cubic-bezier(.34,1.3,.64,1); }
+@keyframes trabajo-entra { from { opacity: 0; transform: scale(.96); } }
+
+/* ---------- cursor ---------- */
+.cursor { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; transform-origin: 0 0; will-change: transform; transition: opacity .2s; }
+.cursor svg { display: block; overflow: visible; }
+.cursor path { fill: #d1b79a; stroke: #060201; stroke-width: 1.1px; stroke-linejoin: round; transition: fill .2s; }
+.cursor.activo path { fill: #ffd29a; }
+.cursor.activo svg { filter: drop-shadow(0 0 6px rgba(255,160,60,.95)); }
+
+@media (max-width: 760px) {
+  .panel { width: 100%; top: 40%; border-right: 0; border-top: 1px solid #3b2a20; transform: translateY(104%); padding-top: 60px; }
+  .titulo-estacion { right: 56px; max-width: 60vw; }
+  .progreso { right: 18px; }
+  .hud-arriba { padding: 14px 16px; }
+  .pista { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sotano::after, .barra-progreso, .trabajo, .etiqueta-3d.visible { animation: none; }
+  .titulo .letra { animation-duration: .01s; }
+}
+
+/* The chosen station stands out: a warm cinematic vignette over the room with a clear spotlight on its object. High performance, zero GPU readback. */
+.enfoque {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  background: radial-gradient(circle at var(--fx, 40%) var(--fy, 50%), transparent 0, transparent 20vmin, rgba(26, 15, 8, 0.45) 36vmin, rgba(16, 9, 5, 0.78) 100%);
+}
+.enfoque.visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .enfoque { transition: none; } }

@@ -280,6 +280,12 @@ button.hoja-ficha:hover { border-color: #e0952f; }
   .ws-guia svg { display: none; }
   .ws-guia { overflow-y: auto; padding-bottom: 70px; }
 }
+/* The photographic screens are a stage scaled to the window (components/Stage.tsx): they keep the
+   window's height on a small screen too, or the stage measures 0 and the screen is left blank. */
+@media (max-width: 1000px) {
+  .marco:has(.foto) { height: 100vh; height: 100dvh; min-height: 0; }
+  .marco:has(.foto) .marco-cuerpo { overflow: hidden; }
+}
 @media (prefers-reduced-motion: reduce) {
   .casete.centro .carretes i, .ws-acorde.pop, .ws-tempo.nuevo, .ws-celda.entra, .ws-guia, .ws-guia path { animation: none; }
   .sector, .casete, .ws-chip, .ws-btn, .ws-celda { transition: none; }

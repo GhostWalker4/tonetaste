@@ -91,10 +91,17 @@ type Tip = { text: TextKey; vars?: Record<string, string | number>; badge?: bool
 
 /** The arpeggio's own octave, chosen in the wedge apart from the chords' (author's request, 2026-11-23). */
 const ARP_OCTAVES = [2, 6] as const;
-/** Smaller type for a long chord name on a tape cell; a slash chord's bass goes on its own line. */
-const cellNameSize = (name: string): string => {
-  const length = name.split('/')[0].length;
-  return length > 5 ? ' larga' : length === 5 ? ' media' : '';
+/**
+ * How a chord name sits on a tape cell. A slash chord's bass goes on its own line; a long name keeps its
+ * root (and m) on the first line and puts the rest underneath, smaller: «Am» over «(add9)» (sketch of
+ * 2026-12-05, approved). A 5-letter name only gets smaller type.
+ */
+const cellName = (name: string): { head: string; rest?: string; bass?: string; size: string } => {
+  const [chord, ...bass] = name.split('/');
+  const slash = bass.length > 0 ? bass.join('/') : undefined;
+  const split = chord.length > 5 ? /^([A-G][#b♯♭]?(?:m(?!aj))?)(.+)$/.exec(chord) : null;
+  if (split) return { head: split[1], rest: split[2], bass: slash, size: ' partido' };
+  return { head: chord, bass: slash, size: chord.length > 5 ? ' larga' : chord.length === 5 ? ' media' : '' };
 };
 
 const sameKey = (a: Key | null, b: Key | null) => a?.tonic === b?.tonic && a?.mode === b?.mode;
@@ -1477,7 +1484,7 @@ export function ChordsScreen({ onOpenSongs }: { onOpenSongs?: () => void } = {})
                       <span className="ws-celda-num">{String(index + 1).padStart(2, '0')}</span>
                       <button
                         type="button"
-                        className={`ws-celda-acorde${cellNameSize(name)}`}
+                        className={`ws-celda-acorde${cellName(name).size}`}
                         aria-label={name}
                         onClick={() => playCell(cell)}
                         onKeyDown={(event) => {
@@ -1486,9 +1493,9 @@ export function ChordsScreen({ onOpenSongs }: { onOpenSongs?: () => void } = {})
                           swapCells(index, index + (event.key === 'ArrowLeft' ? -1 : 1), true);
                         }}
                       >
-                        {/* A slash chord puts its bass on a second line: «Cmaj7/B» did not fit in one. */}
-                        {name.split('/')[0]}
-                        {name.includes('/') && <span className="bajo">/{name.split('/').slice(1).join('/')}</span>}
+                        <span>{cellName(name).head}</span>
+                        {cellName(name).rest && <span className="resto">{cellName(name).rest}</span>}
+                        {cellName(name).bass && <span className="bajo">/{cellName(name).bass}</span>}
                       </button>
                       <button
                         type="button"

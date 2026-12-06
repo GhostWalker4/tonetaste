@@ -711,6 +711,8 @@
 .foto .ws-celda-acorde.media { font-size: 17px; letter-spacing: -.02em; }
 .foto .ws-celda-acorde.larga { font-size: 15px; letter-spacing: -.03em; }
 .foto .ws-celda-acorde .bajo { font-size: 15px; opacity: .85; }
+/* A long name: root on the first line, the rest underneath (sketch of 2026-12-05). */
+.foto .ws-celda-acorde .resto { font-size: 15px; letter-spacing: -.02em; opacity: .85; }
 .foto .ws-celda .x { position: absolute; top: 2px; right: 4px; width: 14px; height: 16px; padding: 0; border: 0; background: none; font: 600 13px var(--mono); color: #4a3220; opacity: 1; }
 /* The cell's lamp: whether the part's saved arpeggio sounds over this chord (sketch of 2026-11-23). */
 .foto .ws-celda.con-arp .ws-celda-acorde { inset: 20px 2px 16px; }

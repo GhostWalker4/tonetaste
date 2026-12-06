@@ -401,3 +401,17 @@ test('the home fits a short screen without scrolling, and the credits sit behind
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(icon).toBeFocused();
 });
+
+test('a long chord name on the tape splits in two lines and is not cut', async ({ page }) => {
+  await openLight(page);
+  await openChords(page);
+  for (const symbol of ['Am(add9)', 'Dm9']) {
+    await useChord(page, symbol);
+    await page.getByRole('button', { name: /Añadir a la cinta/ }).click();
+  }
+  const long = page.locator('.ws-celda-acorde').filter({ hasText: 'Am' });
+  await expect(long.locator('.resto')).toHaveText('(add9)');
+  await expect(page.locator('.ws-celda-acorde').filter({ hasText: 'Dm9' }).locator('.resto')).toHaveCount(0);
+  const cut = await long.evaluate((el) => [...el.children].some((line) => line.scrollWidth > el.clientWidth + 1));
+  expect(cut).toBe(false);
+});
